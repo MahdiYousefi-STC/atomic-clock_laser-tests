@@ -1,0 +1,45 @@
+This snippet defines a custom command-line option (--resource) for pytest, allowing you to switch between your simulated instrument and real hardware without changing your test code.
+
+Line-by-Line Breakdown
+
+• def pytest_addoption(parser):
+	• This is a special built-in hook function recognized automatically by pytest.
+	• Before running any tests, pytest looks for this exact function name (usually inside a conftest.py file) to register new terminal flags.
+• parser.addoption(...)
+	• Uses pytest's argument parser to add a custom flag to the pytest CLI command.
+• "--resource"
+	• The name of the flag you type in the terminal when launching tests.
+• default=None
+	• Sets the fallback value to None if you run pytest by itself without specifying --resource. Your fixture can then check if resource is None: to spin up the built-in simulator (pyvisa-sim).
+• help="..."
+	• Adds a description for this flag if someone runs pytest --help in the terminal.
+
+How You Use It in Practice
+
+1. Running with the built-in simulator (Default):bash
+pytest
+Use code with caution.
+--resource evaluates to None, routing commands to your simulated wavemeter.
+2. Running with a real PyVISA instrument:bash
+pytest --resource "ASRL1::INSTR"
+Use code with caution.
+(Or a GPIB/USB VISA address like "USB0::0x1234::0x5678::INSTR") — --resource passes that exact string to your test fixture so PyVISA connects to the physical hardware.
+
+How Your Fixture Reads This Value
+
+To make this flag actually do something, a fixture (like visa_wavemeter) reads it via request.config.getoption:
+python
+@pytest.fixture(scope="session")
+def visa_wavemeter(request):
+    resource = request.config.getoption("--resource")
+    if resource is None:
+        # Connect to pyvisa-sim
+        rm = pyvisa.ResourceManager(SIM_FILE)
+        inst = rm.open_resource("ASRL1::INSTR")
+    else:
+        # Connect to real hardware
+        rm = pyvisa.ResourceManager()
+        inst = rm.open_resource(resource)
+    yield inst
+    inst.close()
+    rm.close()
