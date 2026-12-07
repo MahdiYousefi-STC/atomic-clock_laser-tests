@@ -1,0 +1,5 @@
+pyvisa>=1.14
+pyvisa-py>=0.7
+pytest>=8.0
+numpy>=1.26
+pyyaml>=6.0

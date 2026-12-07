@@ -1,0 +1,17 @@
+# Test specifications & Simulator parameters
+
+limits:
+  nu0_hz: 4.29228e+14          # nominal optical frequency (698 nm)
+  power_tolerance_rel: 0.03    # Allowed power error: +/-3 % setpoint accuracy
+  power_avg_readings: 5        # Number of samples averaged per power measurement
+  lock_timeout_s: 10           # Max seconds allowed for laser to achieve frequency lock
+  adev_max: 1.0e-13            # max Allan deviation at tau = gate time
+  stability_samples: 200   # Number of beat-note counter samples for Allan deviation
+
+# Parameters used ONLY when running without --resource (software simulator mode)
+simulator:
+  power_noise_mw: 0.01  # Gaussian standard deviation on power readback (mW)
+  lock_delay_polls: 3          # LOCK:STAT? reports 0 this many times first (queries returning '0' before locking)
+  beat_nominal_hz: 10000000  #  10 MHz nominal beat-note frequency against reference
+  beat_noise_locked_hz: 5     #  Tight frequency jitter when phase-locked (Hz)
+  beat_noise_unlocked_hz: 50000   # Wide frequency drift when unlocked (Hz)
